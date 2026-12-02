@@ -279,6 +279,7 @@ button.av.on{border-color:var(--pri);background:rgba(212,160,23,.15)}
   <label class="tg" id="rptrow"><input type="checkbox" id="rpt"><span class="ic">🔁</span><span class="tx"><b>Lặp lại hàng tháng</b><small id="rptd"></small></span><span class="sw"></span></label>
   <button class="add" id="add" type="button">Thêm giao dịch</button>
   <button class="add alt" id="ccl" type="button" style="display:none;margin-top:8px">Hủy Sửa</button>
+  <button class="add alt" id="tdel" type="button" style="display:none;margin-top:8px;color:var(--out)">🗑️ Xóa Giao Dịch</button>
   <p class="leg" id="rmsg" style="margin:0"></p>
 </div>
 <div class="card">
@@ -602,7 +603,7 @@ $("add").onclick=function(){
   save();$("amt").value="";$("note").value="";render();
 };
 $("list").onclick=function(e){var id=e.target.getAttribute("data-id");if(!id){var it=e.target.closest(".item");if(it&&it.getAttribute("data-e"))startEdit(it.getAttribute("data-e"));return}
-  data=data.filter(function(x){return String(x.id)!==id});save();render()};
+  delTx(id)};
 var WD=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 function fshort(s){var p=s.split("-");return WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+", "+(+p[2])+" Tháng "+(+p[1])}
 function fdate(s){return fshort(s)+", "+s.split("-")[0]}
@@ -860,16 +861,27 @@ $("nsug").onclick=function(e){
   if(!$("amt").value&&m.a)$("amt").value=m.a.toLocaleString("vi-VN");
   renderSug();
 };
-function endEdit(){$("add").textContent="Thêm giao dịch";$("ccl").style.display="none"}
+function endEdit(){$("add").textContent="Thêm giao dịch";$("ccl").style.display="none";$("tdel").style.display="none"}
 function startEdit(id){
   var x=byId(data,id);if(!x)return;
   showTab("tx",true);
   editId=x.id;setType(x.t);$("wal").value=x.w;
   if(x.t=="t")$("wal2").value=x.w2;else{$("cat").value=x.c;fillSub(x.s)}
   $("amt").value=x.a.toLocaleString("vi-VN");$("note").value=x.n||"";$("date").value=x.d;upd();
-  $("add").textContent="💾 Lưu Thay Đổi";$("ccl").style.display="";
+  $("add").textContent="💾 Lưu Thay Đổi";$("ccl").style.display="";$("tdel").style.display="";
   $("amt").scrollIntoView({behavior:"smooth",block:"center"});
 }
+function delTx(id,msg){
+  var x=byId(data,id);if(!x)return false;
+  var kn=x.t=="i"?"Thu":x.t=="o"?"Chi":"Chuyển";
+  if(!confirm("Xóa giao dịch "+kn+" "+vnd(x.a)+" ngày "+fdate(x.d)+(x.n?" ("+x.n+")":"")+"?"+((x.rid||ruleOf(x))?"\nKhoản định kỳ vẫn tiếp tục ghi vào các tháng sau.":"")))return false;
+  data=data.filter(function(y){return String(y.id)!==String(id)});
+  if(String(editId)===String(id)){editId=0;endEdit();$("amt").value="";$("note").value="";renderSug()}
+  save();render();
+  if(msg)$("rmsg").textContent=msg;
+  return true;
+}
+$("tdel").onclick=function(){if(editId)delTx(editId,"Đã xóa giao dịch.")};
 $("ccl").onclick=function(){editId=0;endEdit();$("amt").value="";$("note").value="";renderSug()};
 function prevMonth(k){var p=k.split("-"),y=+p[0],m=+p[1]-1;if(m<1){m=12;y--}return y+"-"+pad(m)}
 function addMonth(k){var p=k.split("-"),y=+p[0],m=+p[1]+1;if(m>12){m=1;y++}return y+"-"+pad(m)}

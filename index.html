@@ -360,6 +360,15 @@ button.av.on{border-color:var(--pri);background:rgba(212,160,23,.15)}
   <div><button class="lnk" id="lforgot" type="button">Quên mã PIN?</button></div>
 </div></div>
 <script>
+window.addEventListener("error",function(e){
+  try{
+    var b=document.getElementById("errbox");
+    if(!b){b=document.createElement("div");b.id="errbox";b.style.cssText="position:fixed;left:8px;right:8px;bottom:70px;z-index:99999;background:#fee2e2;color:#991b1b;border:1px solid #ef4444;border-radius:12px;padding:10px 12px;font:12px/1.4 -apple-system,sans-serif;word-break:break-word";(document.body||document.documentElement).appendChild(b)}
+    var m=(e.message||"Lỗi")+" (dòng "+(e.lineno||"?")+":"+(e.colno||"?")+")";
+    b.innerHTML="<b>⚠️ Có lỗi, hãy chụp màn hình này gửi lại:</b><br>"+m.replace(/</g,"&lt;")+"<br><span style='text-decoration:underline' onclick='this.parentNode.remove()'>Đóng</span>";
+  }catch(x){}
+});
+
 var CATS={o:["Ăn uống","Đi lại","Nhà cửa","Mua sắm","Giải trí","Sức khỏe","Học tập","Khác"],i:["Lương","Thưởng","Kinh doanh","Được cho","Khác"]};
 var type="o",data=[];
 function load(){try{data=JSON.parse(localStorage.getItem("thuchi")||"[]")}catch(e){data=[]}
